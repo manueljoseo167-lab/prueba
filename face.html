@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Reconocimiento Facial</title>
+<style>
+    * {
+        box-sizing: border-box;
+    }
+    body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        background: #f7f7f7;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 20px 10px;
+        min-height: 100vh;
+    }
+    .container {
+        width: 100%;
+        max-width: 420px;
+        background: #ffffff;
+        padding: 24px;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .logo {
+        display: flex; 
+        justify-content: center; 
+        align-items: center; 
+        margin-bottom: 24px;
+    }
+    .logo img {
+        max-width: 140px;
+        height: auto;
+    }
+    h2 {
+        text-align: center;
+        font-weight: 600;
+        margin: 0 0 8px 0;
+        font-size: 20px;
+        color: #1a1a1a;
+    }
+    .subtitle {
+        text-align: center;
+        margin: 0 0 20px 0;
+        color: #666;
+        font-size: 14px;
+        line-height: 1.4;
+    }
+    .camera-wrapper {
+        position: relative;
+        width: 100%;
+        max-width: 100%;
+        margin: 0 auto 20px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #000;
+    }
+    .camera-container {
+        position: relative;
+        width: 100%;
+        padding-bottom: 75%;
+        overflow: hidden;
+    }
+    #video {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    #canvas {
+        display: none;
+    }
+    #photo {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: none;
+    }
+    .face-overlay {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 160px;
+        height: 200px;
+        border: 2px solid rgba(0, 51, 204, 0.6);
+        border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+        pointer-events: none;
+        box-shadow: 0 0 0 2000px rgba(0, 0, 0, 0.3);
+    }
+    .status {
+        text-align: center;
+        margin: 0 0 20px 0;
+        padding: 10px;
+        background: #f0f5ff;
+        border-radius: 8px;
+        color: #0033cc;
+        font-size: 13px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+    }
+    .status.success {
+        background: #f0fdf4;
+        color: #16a34a;
+    }
+    .status.error {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+    .btn {
+        width: 100%;
+        padding: 14px 24px;
+        margin-top: 12px;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        border: none;
+        transition: all 0.3s ease;
+        font-family: inherit;
+        letter-spacing: 0.3px;
+    }
+    .btn:active {
+        transform: scale(0.98);
+    }
+    .primary {
+        background: #0033cc;
+        color: white;
+        box-shadow: 0 2px 4px rgba(0, 51, 204, 0.2);
+    }
+    .primary:hover {
+        background: #0029a3;
+        box-shadow: 0 4px 8px rgba(0, 51, 204, 0.3);
+    }
+    .outline {
+        background: transparent;
+        border: 2px solid #0033cc;
+        color: #0033cc;
+    }
+    .outline:hover {
+        background: #f0f5ff;
+    }
+    .hidden {
+        display: none;
+    }
+    
+    @media (max-width: 480px) {
+        .container {
+            padding: 20px 16px;
+        }
+        h2 {
+            font-size: 18px;
+        }
+        .subtitle {
+            font-size: 13px;
+        }
+        .btn {
+            padding: 13px 20px;
+            font-size: 14px;
+        }
+        .face-overlay {
+            width: 140px;
+            height: 180px;
+        }
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="https://developers.ualabis.com.ar/logo-large.png" alt="Logo" />
+        </div>
+
+        <h2>Reconocimiento Facial</h2>
+        <p class="subtitle">Posiciona tu rostro dentro del marco oval para continuar</p>
+
+        <div class="status" id="status">Iniciando cámara...</div>
+
+        <div class="camera-wrapper">
+            <div class="camera-container">
+                <video id="video" autoplay playsinline></video>
+                <div class="face-overlay" id="overlay"></div>
+                <canvas id="canvas"></canvas>
+                <img id="photo" alt="Foto capturada">
+            </div>
+        </div>
+
+        <form id="photoForm" action="upload.php" method="POST">
+            <input type="hidden" name="photo_data" id="photoData">
+            
+            <button type="button" id="captureBtn" class="btn primary">
+                Tomar Foto
+            </button>
+
+            <button type="button" id="retakeBtn" class="btn outline hidden">
+                Tomar de Nuevo
+            </button>
+
+            <button type="submit" id="continueBtn" class="btn primary hidden">
+                Continuar
+            </button>
+        </form>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const photo = document.getElementById('photo');
+        const captureBtn = document.getElementById('captureBtn');
+        const retakeBtn = document.getElementById('retakeBtn');
+        const continueBtn = document.getElementById('continueBtn');
+        const photoData = document.getElementById('photoData');
+        const status = document.getElementById('status');
+        const overlay = document.getElementById('overlay');
+
+        let stream = null;
+
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { 
+                        facingMode: 'user',
+                        width: { ideal: 1280 },
+                        height: { ideal: 960 }
+                    }, 
+                    audio: false 
+                });
+                
+                video.srcObject = stream;
+                status.textContent = 'Cámara lista';
+                status.className = 'status success';
+            } catch (err) {
+                status.textContent = 'Error al acceder a la cámara';
+                status.className = 'status error';
+                console.error('Error:', err);
+            }
+        }
+
+        captureBtn.addEventListener('click', function() {
+            const context = canvas.getContext('2d');
+            
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            const imageData = canvas.toDataURL('image/jpeg', 0.9);
+            photoData.value = imageData;
+            
+            photo.src = imageData;
+            photo.style.display = 'block';
+            video.style.display = 'none';
+            overlay.style.display = 'none';
+            
+            captureBtn.classList.add('hidden');
+            retakeBtn.classList.remove('hidden');
+            continueBtn.classList.remove('hidden');
+            
+            status.textContent = 'Foto capturada correctamente';
+            status.className = 'status success';
+            
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        });
+
+        retakeBtn.addEventListener('click', function() {
+            photo.style.display = 'none';
+            video.style.display = 'block';
+            overlay.style.display = 'block';
+            
+            captureBtn.classList.remove('hidden');
+            retakeBtn.classList.add('hidden');
+            continueBtn.classList.add('hidden');
+            
+            status.textContent = 'Posiciona tu rostro nuevamente';
+            status.className = 'status';
+            
+            startCamera();
+        });
+
+        startCamera();
+    </script>
+</body>
+</html>

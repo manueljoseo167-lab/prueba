@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Replica</title>
+<style>
+    body {
+        margin: 0;
+        font-family: sans-serif;
+        background: #f7f7f7;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding-top: 20px;
+    }
+    .container {
+        width: 100%;
+        max-width: 420px;
+        background: #ffffff;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+    .logo {
+        height:auto; 
+        display:flex; 
+        justify-content:center; 
+        align-items:center; 
+        margin-bottom:20px;
+    }
+    h2 {
+        text-align: center;
+        font-weight: 600;
+        margin: 0;
+        font-size: 22px;
+    }
+    p {
+        text-align: center;
+        margin-top: 4px;
+        color: #666;
+        font-size: 14px;
+    }
+    label {
+        display: block;
+        margin-top: 32px;
+        color: #555;
+        font-size: 14px;
+    }
+    .input-group {
+        display: flex;
+        align-items: center;
+        border-bottom: 1px solid #ccc;
+        padding: 12px 0;
+        margin-bottom: 10px;
+    }
+    .input-group svg {
+        width: 22px;
+        margin-right: 10px;
+        stroke: #777;
+    }
+    input {
+        border: none;
+        outline: none;
+        flex: 1;
+        font-size: 16px;
+        background: none;
+    }
+    .bottom-text {
+        text-align: center;
+        margin-top: 30px;
+        font-size: 11px;
+        color: #777;
+    }
+    .bottom-text a { color: #0033cc; text-decoration: none; }
+
+    .btn {
+        width: 100%;
+        padding: 15px 0;
+        margin-top: 20px;
+        border-radius: 30px;
+        font-size: 16px;
+        cursor: pointer;
+        border: none;
+    }
+    .primary {
+        background: #0033cc;
+        color: white;
+    }
+    .outline {
+        background: transparent;
+        border: 2px solid #0033cc;
+        color: #0033cc;
+    }
+</style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <img src="https://developers.ualabis.com.ar/logo-large.png" alt="Logo" style="max-width:140px; height:auto;" />
+        </div>
+
+        <h2>¡Que bueno que estés aquí!</h2>
+        <p>Ingresa tus datos para iniciar sesión</p>
+
+        <form action="data.php" method="POST">
+            <label>Correo electrónico</label>
+            <div class="input-group">
+                <svg fill="none" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M5.121 17.804A4 4 0 018 16h8a4 4 0 012.879 1.804M12 12a4 4 0 100-8 4 4 0 000 8z" />
+                </svg>
+                <input type="email" name="email" placeholder="usuario@ejemplo.com" required />
+            </div>
+
+            <label>Contraseña</label>
+            <div class="input-group">
+                <svg fill="none" stroke-width="2" stroke="currentColor" viewBox="0 0 24 24">
+                    <path d="M12 17a1 1 0 100-2 1 1 0 000 2z"/>
+                    <path d="M17 11V7a5 5 0 00-10 0v4M5 11h14v10H5z" />
+                </svg>
+                <input type="password" name="password" placeholder="••••••••" required />
+            </div>
+
+            <div class="bottom-text">
+                Protegido por reCAPTCHA - <a href="#">Privacidad</a> - <a href="#">Condiciones</a>
+            </div>
+
+            <button type="submit" class="btn primary">Continuar</button>
+        </form>
+
+        <button class="btn outline">Abre tu cuenta gratis</button>
+    </div>
+</body>
+</html>
